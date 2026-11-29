@@ -37,7 +37,12 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import OMVDataUpdateCoordinator
-from .entity import get_compose_project_device_info, get_hub_device_info, get_zfs_pool_device_info
+from .entity import (
+    device_info_fields,
+    get_compose_project_device_info,
+    get_hub_device_info,
+    get_zfs_pool_device_info,
+)
 from .exceptions import OMVApiError, OMVAuthError, OMVConnectionError
 from .omv_api import OMVAPI
 from .repairs import async_delete_reboot_repair_issue, async_sync_reboot_repair_issue
@@ -213,7 +218,7 @@ async def _async_register_hierarchy_devices(
 
     hub_device = device_registry.async_get_or_create(
         config_entry_id=entry.entry_id,
-        **get_hub_device_info(coordinator),
+        **device_info_fields(get_hub_device_info(coordinator)),
     )
     coordinator.hub_device_id = hub_device.id
 
@@ -223,7 +228,7 @@ async def _async_register_hierarchy_devices(
             continue
         project_device = device_registry.async_get_or_create(
             config_entry_id=entry.entry_id,
-            **get_compose_project_device_info(coordinator, project),
+            **device_info_fields(get_compose_project_device_info(coordinator, project)),
         )
         coordinator.project_device_ids[project_key] = project_device.id
 
@@ -238,7 +243,7 @@ async def _async_register_hierarchy_devices(
             continue
         pool_device = device_registry.async_get_or_create(
             config_entry_id=entry.entry_id,
-            **get_zfs_pool_device_info(coordinator, pool),
+            **device_info_fields(get_zfs_pool_device_info(coordinator, pool)),
         )
         coordinator.zfs_pool_device_ids[pool_name] = pool_device.id
 

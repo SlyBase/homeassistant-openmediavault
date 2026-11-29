@@ -12,6 +12,16 @@ from .const import DOMAIN
 from .coordinator import OMVDataUpdateCoordinator
 
 
+def device_info_fields(info: DeviceInfo) -> dict:
+    """Return DeviceInfo as a plain mapping, compatible with dict-style consumers.
+
+    ``DeviceInfo`` became a dataclass in Home Assistant 2026.11; reading it via
+    ``.as_dict()`` keeps dict-style unpacking/lookup working while also being
+    a plain mapping on the older TypedDict-based HA versions.
+    """
+    return info.as_dict() if hasattr(info, "as_dict") else info
+
+
 def _normalized_device_value(value: Any) -> str | None:
     """Return a cleaned device metadata value or None for placeholders."""
     if value in (None, ""):

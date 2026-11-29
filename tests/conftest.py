@@ -26,7 +26,7 @@ import custom_components
 from custom_components.omv import session_handoff
 from custom_components.omv.const import DOMAIN
 from custom_components.omv.coordinator import OMVDataUpdateCoordinator
-from custom_components.omv.entity import get_compose_project_device_info, get_hub_device_info
+from custom_components.omv.entity import device_info_fields, get_compose_project_device_info, get_hub_device_info
 
 
 def _patch_aioresponses_for_aiohttp_314() -> None:
@@ -702,7 +702,7 @@ async def coordinator(
     device_registry = dr.async_get(hass)
     hub_device = device_registry.async_get_or_create(
         config_entry_id=config_entry.entry_id,
-        **get_hub_device_info(coordinator),
+        **device_info_fields(get_hub_device_info(coordinator)),
     )
     coordinator.hub_device_id = hub_device.id
     for project in sample_data.get("compose_projects", []):
@@ -711,7 +711,7 @@ async def coordinator(
             continue
         project_device = device_registry.async_get_or_create(
             config_entry_id=config_entry.entry_id,
-            **get_compose_project_device_info(coordinator, project),
+            **device_info_fields(get_compose_project_device_info(coordinator, project)),
         )
         coordinator.project_device_ids[project_key] = project_device.id
 

@@ -14,6 +14,7 @@ from .coordinator import OMVDataUpdateCoordinator
 from .entity import (
     OMVEntity,
     build_host_object_id,
+    device_info_fields,
     disk_is_smart_eligible,
     get_compose_project_device_info,
     get_container_device_info,
@@ -176,7 +177,7 @@ def _collect_device_identifiers(device_info: DeviceInfo | None, expected_identif
     """Collect device registry identifiers from a DeviceInfo mapping."""
     if not device_info:
         return
-    identifiers = device_info.get("identifiers")
+    identifiers = device_info_fields(device_info).get("identifiers")
     if not isinstance(identifiers, set):
         return
     for identifier in identifiers:

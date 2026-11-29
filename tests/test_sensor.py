@@ -7,6 +7,7 @@ from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory
 
 from custom_components.omv.const import DOMAIN
+from custom_components.omv.entity import device_info_fields
 from custom_components.omv.sensor import OMVSensor, async_setup_entry
 from custom_components.omv.sensor_types import (
     COMPOSE_PROJECT_SENSORS,
@@ -310,10 +311,10 @@ async def test_container_sensors_use_container_device_and_project_parent(coordin
     sensor = OMVSensor(coordinator, CONTAINER_SENSORS[0], item_key="ctr-paperless-app")
 
     assert sensor.native_value == "running"
-    assert sensor.device_info["identifiers"] == {
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
         (DOMAIN, f"{coordinator.config_entry.entry_id}:container:ctr-paperless-app")
     }
-    assert sensor.device_info["via_device_id"] == coordinator.project_device_ids["paperless"]
+    assert device_info_fields(sensor.device_info)["via_device_id"] == coordinator.project_device_ids["paperless"]
 
 
 @pytest.mark.asyncio
@@ -344,8 +345,10 @@ async def test_vm_state_sensor_exposes_state_and_device(coordinator) -> None:
     assert sensor.native_value == "running"
     assert sensor.extra_state_attributes["memory"] == 2048.0
     assert sensor.extra_state_attributes["vcpu"] == 2.0
-    assert sensor.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")}
-    assert sensor.device_info["via_device_id"] == coordinator.hub_device_id
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")
+    }
+    assert device_info_fields(sensor.device_info)["via_device_id"] == coordinator.hub_device_id
 
 
 @pytest.mark.asyncio
@@ -356,8 +359,10 @@ async def test_disk_sensor_exposes_smart_attributes_and_disk_device_info(coordin
     assert sensor.native_value == 34.0
     assert sensor.extra_state_attributes["overall_status"] == "PASSED"
     assert sensor.extra_state_attributes["smart_attributes"] == {"Raw_Read_Error_Rate": "0"}
-    assert sensor.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")}
-    assert sensor.device_info["via_device_id"] == coordinator.hub_device_id
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")
+    }
+    assert device_info_fields(sensor.device_info)["via_device_id"] == coordinator.hub_device_id
 
 
 @pytest.mark.asyncio
@@ -385,8 +390,12 @@ async def test_filesystem_sensors_attach_to_disk_or_hub(coordinator) -> None:
     unmapped = OMVSensor(coordinator, FILESYSTEM_SENSOR, item_key="fs-2")
 
     assert mapped.native_value == 40.0
-    assert mapped.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")}
-    assert unmapped.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:filesystem:fs-2")}
+    assert device_info_fields(mapped.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")
+    }
+    assert device_info_fields(unmapped.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:filesystem:fs-2")
+    }
 
 
 @pytest.mark.asyncio
@@ -413,7 +422,9 @@ async def test_zfs_sensor_uses_pool_state(coordinator) -> None:
 
     assert sensor.native_value == "ONLINE"
     # The pool attaches to its own logical device, not a member disk (Issue #113).
-    assert sensor.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")
+    }
 
 
 @pytest.mark.asyncio
@@ -473,7 +484,7 @@ async def test_zfs_pool_capacity_sensors(coordinator) -> None:
     # All capacity sensors attach to the pool's own logical device.
     expected = {(DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")}
     for sensor in (total, used_size, free_size, used_pct, free_pct):
-        assert sensor.device_info["identifiers"] == expected
+        assert device_info_fields(sensor.device_info)["identifiers"] == expected
 
 
 @pytest.mark.asyncio
@@ -493,7 +504,7 @@ async def test_zfs_dataset_capacity_sensors(coordinator) -> None:
     # Dataset sensors attach to the dataset's own logical device.
     expected = {(DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_dataset:tank/media")}
     for sensor in (used, free, total):
-        assert sensor.device_info["identifiers"] == expected
+        assert device_info_fields(sensor.device_info)["identifiers"] == expected
 
 
 @pytest.mark.asyncio
@@ -522,10 +533,10 @@ async def test_container_volume_size_sensor_uses_container_device(coordinator) -
     )
 
     assert sensor.native_value == 5.2
-    assert sensor.device_info["identifiers"] == {
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
         (DOMAIN, f"{coordinator.config_entry.entry_id}:container:ctr-vaultwarden")
     }
-    assert sensor.device_info["name"] == "Container vaultwarden"
+    assert device_info_fields(sensor.device_info)["name"] == "Container vaultwarden"
     assert sensor.extra_state_attributes["destination"] == "/data"
     assert sensor._attr_suggested_object_id == ("nas_container_vaultwarden_volume_vaultwarden_data_volume_size")
 
@@ -630,7 +641,9 @@ async def test_nvme_wear_sensor_exposes_value_and_health_attributes(coordinator)
 
     assert sensor.native_value == 98.0
     assert sensor.extra_state_attributes["nvme_health"]["data_units_written"] == 1892791876
-    assert sensor.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:disk:nvme0n1")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:disk:nvme0n1")
+    }
     assert sensor._attr_suggested_object_id == "nas_disk_nvme0n1_wear_level"
 
 
@@ -691,10 +704,10 @@ async def test_zfs_dataset_sensor_gets_own_device(coordinator) -> None:
 
     assert sensor.native_value == 420.5
     # Datasets get their own logical device with the full path as name.
-    assert sensor.device_info["identifiers"] == {
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
         (DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_dataset:tank/media")
     }
-    assert sensor.device_info["name"] == "ZFS Dataset tank/media"
+    assert device_info_fields(sensor.device_info)["name"] == "ZFS Dataset tank/media"
     assert sensor.extra_state_attributes["pool"] == "tank"
     assert sensor.extra_state_attributes["mountpoint"] == "/srv/tank/media"
     assert sensor.extra_state_attributes["compression"] == "lz4"

@@ -21,6 +21,7 @@ from custom_components.omv.binary_sensor_types import (
     ZFS_POOL_SCRUB_ACTIVE_BINARY_SENSOR,
 )
 from custom_components.omv.const import DOMAIN
+from custom_components.omv.entity import device_info_fields
 
 
 @pytest.mark.asyncio
@@ -91,7 +92,7 @@ async def test_ups_on_battery_binary_sensor_state_and_hub_device(coordinator) ->
 
     assert sensor.is_on is False
     assert sensor.extra_state_attributes == {"status": "OL", "model": "Eaton 5E"}
-    assert sensor.device_info["identifiers"] == {(DOMAIN, coordinator.config_entry.entry_id)}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, coordinator.config_entry.entry_id)}
     assert sensor._attr_suggested_object_id == "nas_ups_on_battery"
 
 
@@ -109,7 +110,7 @@ async def test_rsync_job_enabled_binary_sensor_state_and_attrs(coordinator) -> N
         "schedule": "0 3 * * *",
         "uuid": "rsync-uuid-0001",
     }
-    assert sensor.device_info["identifiers"] == {(DOMAIN, coordinator.config_entry.entry_id)}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, coordinator.config_entry.entry_id)}
     assert sensor._attr_suggested_object_id == "nas_rsync_backup_media_enabled"
 
 
@@ -151,7 +152,7 @@ async def test_service_binary_sensor_attributes_and_hub_device(coordinator) -> N
 
     assert sensor.is_on is True
     assert sensor.extra_state_attributes == {"name": "ssh", "enabled": True}
-    assert sensor.device_info["identifiers"] == {(DOMAIN, coordinator.config_entry.entry_id)}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, coordinator.config_entry.entry_id)}
     assert sensor._attr_suggested_object_id == "nas_service_ssh"
 
 
@@ -177,7 +178,9 @@ async def test_vm_running_binary_sensor_state_and_device(coordinator) -> None:
 
     assert sensor.is_on is True
     assert sensor.extra_state_attributes == {"state": "running", "autostart": True}
-    assert sensor.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")
+    }
     assert sensor._attr_suggested_object_id == "nas_vm_homeassistant_running"
 
 
@@ -208,7 +211,9 @@ async def test_disk_bad_sectors_sensor_reports_no_problem(coordinator) -> None:
 
     assert sensor.is_on is False
     assert sensor.extra_state_attributes == {"reallocated_sector_ct": "0"}
-    assert sensor.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")
+    }
 
 
 @pytest.mark.asyncio
@@ -261,7 +266,9 @@ async def test_zfs_pool_scrub_active_binary_sensor_state_and_device(coordinator)
     assert sensor.extra_state_attributes["scrubstate"] == "completed"
     assert sensor.extra_state_attributes["lastscrub"] == "Sun Jun  8 03:00:42 2026"
     # The pool attaches to its own logical device, not a member disk (Issue #113).
-    assert sensor.device_info["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")
+    }
     assert sensor._attr_suggested_object_id == "nas_zfs_tank_scrub_active"
     assert sensor._attr_translation_placeholders == {"resource": "tank"}
 

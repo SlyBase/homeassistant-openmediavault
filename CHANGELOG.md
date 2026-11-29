@@ -5,6 +5,7 @@
 ### Fixed
 
 - Smoke-test CI gate sends the workflow token to the check-runs API and polls the PR head SHA instead of the merge commit, so it no longer fails with curl exit 22 (HTTP error) on PRs such as #159.
+- `DeviceInfo` is now read via a `device_info_fields()` helper (`as_dict()` when available, plain mapping otherwise) instead of dict-style `**` unpacking and `.get()`, which HA 2026.12 deprecates and HA 2027.12 would reject (Issue #163).
 
 ## [2.10.2] - 2026-11-19
 
