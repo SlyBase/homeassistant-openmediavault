@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .coordinator import OMVDataUpdateCoordinator
 from .entity import (
+    device_info_fields,
     OMVEntity,
     build_host_object_id,
     disk_is_smart_eligible,
@@ -176,7 +177,7 @@ def _collect_device_identifiers(device_info: DeviceInfo | None, expected_identif
     """Collect device registry identifiers from a DeviceInfo mapping."""
     if not device_info:
         return
-    identifiers = device_info.get("identifiers")
+    identifiers = device_info_fields(device_info).get("identifiers")
     if not isinstance(identifiers, set):
         return
     for identifier in identifiers:

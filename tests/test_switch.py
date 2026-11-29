@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
+from custom_components.omv.entity import device_info_fields
 from custom_components.omv.exceptions import OMVApiError
 from custom_components.omv.switch import (
     OMVContainerSwitch,
@@ -61,7 +62,7 @@ async def test_container_switch_initial_state_reflects_running(coordinator) -> N
 
     assert running_switch.is_on is True
     assert stopped_switch.is_on is False
-    assert running_switch.device_info["identifiers"] == {
+    assert device_info_fields(running_switch.device_info)["identifiers"] == {
         ("omv", f"{coordinator.config_entry.entry_id}:container:ctr-vaultwarden")
     }
     assert running_switch._attr_suggested_object_id == "nas_container_vaultwarden"
@@ -133,7 +134,7 @@ async def test_vm_switch_initial_state_and_device(coordinator) -> None:
     switch = OMVVmSwitch(coordinator, vm)
 
     assert switch.is_on is True
-    assert switch.device_info["identifiers"] == {("omv", f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")}
+    assert device_info_fields(switch.device_info)["identifiers"] == {("omv", f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")}
     assert switch._attr_suggested_object_id == "nas_vm_homeassistant"
 
 

@@ -9,6 +9,7 @@ from homeassistant.components.update import UpdateEntityFeature
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.omv.const import CONF_UPDATE_TRACKING_DISABLED, DOMAIN
+from custom_components.omv.entity import device_info_fields
 from custom_components.omv.exceptions import OMVConnectionError
 from custom_components.omv.update import (
     OMVUpdateEntity,
@@ -304,7 +305,7 @@ def test_device_info_is_hub_device(coordinator, config_entry) -> None:
     """Test that the entity is attached to the hub device, not a disk."""
     entity = OMVUpdateEntity(coordinator)
     assert entity.device_info is not None
-    assert (DOMAIN, config_entry.entry_id) in entity.device_info["identifiers"]
+    assert (DOMAIN, config_entry.entry_id) in device_info_fields(entity.device_info)["identifiers"]
 
 
 def test_title(coordinator) -> None:
