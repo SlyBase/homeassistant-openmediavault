@@ -178,7 +178,9 @@ async def test_vm_running_binary_sensor_state_and_device(coordinator) -> None:
 
     assert sensor.is_on is True
     assert sensor.extra_state_attributes == {"state": "running", "autostart": True}
-    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")
+    }
     assert sensor._attr_suggested_object_id == "nas_vm_homeassistant_running"
 
 
@@ -209,7 +211,9 @@ async def test_disk_bad_sectors_sensor_reports_no_problem(coordinator) -> None:
 
     assert sensor.is_on is False
     assert sensor.extra_state_attributes == {"reallocated_sector_ct": "0"}
-    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")
+    }
 
 
 @pytest.mark.asyncio
@@ -262,7 +266,9 @@ async def test_zfs_pool_scrub_active_binary_sensor_state_and_device(coordinator)
     assert sensor.extra_state_attributes["scrubstate"] == "completed"
     assert sensor.extra_state_attributes["lastscrub"] == "Sun Jun  8 03:00:42 2026"
     # The pool attaches to its own logical device, not a member disk (Issue #113).
-    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")
+    }
     assert sensor._attr_suggested_object_id == "nas_zfs_tank_scrub_active"
     assert sensor._attr_translation_placeholders == {"resource": "tank"}
 

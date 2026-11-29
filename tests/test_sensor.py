@@ -345,7 +345,9 @@ async def test_vm_state_sensor_exposes_state_and_device(coordinator) -> None:
     assert sensor.native_value == "running"
     assert sensor.extra_state_attributes["memory"] == 2048.0
     assert sensor.extra_state_attributes["vcpu"] == 2.0
-    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")
+    }
     assert device_info_fields(sensor.device_info)["via_device_id"] == coordinator.hub_device_id
 
 
@@ -357,7 +359,9 @@ async def test_disk_sensor_exposes_smart_attributes_and_disk_device_info(coordin
     assert sensor.native_value == 34.0
     assert sensor.extra_state_attributes["overall_status"] == "PASSED"
     assert sensor.extra_state_attributes["smart_attributes"] == {"Raw_Read_Error_Rate": "0"}
-    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")
+    }
     assert device_info_fields(sensor.device_info)["via_device_id"] == coordinator.hub_device_id
 
 
@@ -386,8 +390,12 @@ async def test_filesystem_sensors_attach_to_disk_or_hub(coordinator) -> None:
     unmapped = OMVSensor(coordinator, FILESYSTEM_SENSOR, item_key="fs-2")
 
     assert mapped.native_value == 40.0
-    assert device_info_fields(mapped.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")}
-    assert device_info_fields(unmapped.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:filesystem:fs-2")}
+    assert device_info_fields(mapped.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:disk:sda")
+    }
+    assert device_info_fields(unmapped.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:filesystem:fs-2")
+    }
 
 
 @pytest.mark.asyncio
@@ -414,7 +422,9 @@ async def test_zfs_sensor_uses_pool_state(coordinator) -> None:
 
     assert sensor.native_value == "ONLINE"
     # The pool attaches to its own logical device, not a member disk (Issue #113).
-    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:zfs_pool:tank")
+    }
 
 
 @pytest.mark.asyncio
@@ -631,7 +641,9 @@ async def test_nvme_wear_sensor_exposes_value_and_health_attributes(coordinator)
 
     assert sensor.native_value == 98.0
     assert sensor.extra_state_attributes["nvme_health"]["data_units_written"] == 1892791876
-    assert device_info_fields(sensor.device_info)["identifiers"] == {(DOMAIN, f"{coordinator.config_entry.entry_id}:disk:nvme0n1")}
+    assert device_info_fields(sensor.device_info)["identifiers"] == {
+        (DOMAIN, f"{coordinator.config_entry.entry_id}:disk:nvme0n1")
+    }
     assert sensor._attr_suggested_object_id == "nas_disk_nvme0n1_wear_level"
 
 

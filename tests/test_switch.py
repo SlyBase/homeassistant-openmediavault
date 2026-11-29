@@ -134,7 +134,9 @@ async def test_vm_switch_initial_state_and_device(coordinator) -> None:
     switch = OMVVmSwitch(coordinator, vm)
 
     assert switch.is_on is True
-    assert device_info_fields(switch.device_info)["identifiers"] == {("omv", f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")}
+    assert device_info_fields(switch.device_info)["identifiers"] == {
+        ("omv", f"{coordinator.config_entry.entry_id}:vm:vm-uuid-1234")
+    }
     assert switch._attr_suggested_object_id == "nas_vm_homeassistant"
 
 

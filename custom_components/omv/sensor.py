@@ -12,9 +12,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .coordinator import OMVDataUpdateCoordinator
 from .entity import (
-    device_info_fields,
     OMVEntity,
     build_host_object_id,
+    device_info_fields,
     disk_is_smart_eligible,
     get_compose_project_device_info,
     get_container_device_info,
