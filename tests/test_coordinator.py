@@ -2880,6 +2880,15 @@ async def test_smart_fetch_keeps_value_column_for_wear_attributes(hass, config_e
             return {
                 "data": [
                     {"attrname": "Wear_Leveling_Count", "rawvalue": "1200", "value": 97},
+                    {"attrname": "Power_On_Hours", "rawvalue": "1234"},
+                    {"attrname": "Power_Cycle_Count", "rawvalue": "10"},
+                    {"attrname": "Current_Pending_Sector", "rawvalue": "1"},
+                    {"attrname": "Offline_Uncorrectable", "rawvalue": "0"},
+                    {"attrname": "Reported_Uncorrect", "rawvalue": "0"},
+                    {"attrname": "CRC_Error_Count", "rawvalue": "2"},
+                    {"attrname": "Unsafe_Shutdown_Count", "rawvalue": "3"},
+                    {"attrname": "Host_Writes_32MiB", "rawvalue": "456"},
+                    {"attrname": "Host_Reads_32MiB", "rawvalue": "789"},
                     {"attrname": "Total_LBAs_Written", "rawvalue": "78156288000", "value": 99},
                 ]
             }
@@ -2900,6 +2909,15 @@ async def test_smart_fetch_keeps_value_column_for_wear_attributes(hass, config_e
     attributes = attributes_by_canonical["/dev/sda"]
     assert attributes["Wear_Leveling_Count"] == "1200"
     assert attributes["Wear_Leveling_Count__value"] == 97
+    assert attributes["Power_On_Hours"] == "1234"
+    assert attributes["Power_Cycle_Count"] == "10"
+    assert attributes["Current_Pending_Sector"] == "1"
+    assert attributes["Offline_Uncorrectable"] == "0"
+    assert attributes["Reported_Uncorrect"] == "0"
+    assert attributes["CRC_Error_Count"] == "2"
+    assert attributes["Unsafe_Shutdown_Count"] == "3"
+    assert attributes["Host_Writes_32MiB"] == "456"
+    assert attributes["Host_Reads_32MiB"] == "789"
     # Total_LBAs_* is not a wear attribute — no value column kept.
     assert "Total_LBAs_Written__value" not in attributes
 

@@ -635,6 +635,17 @@ async def test_wear_sensors_created_only_for_disks_with_values(coordinator, conf
 
 
 @pytest.mark.asyncio
+async def test_sata_wear_sensor_exposes_smart_attributes(coordinator) -> None:
+    """Expose ATA attributes even when the SSD has no temperature sensor."""
+    disk = next(item for item in coordinator.data["disk"] if item["disk_key"] == "sdd")
+    disk.pop("temperature", None)
+    sensor = OMVSensor(coordinator, DISK_WEAR_LEVEL_SENSOR, item_key="sdd")
+
+    assert sensor.native_value == 3.0
+    assert sensor.extra_state_attributes["smart_attributes"]["Wear_Leveling_Count"] == "1200"
+
+
+@pytest.mark.asyncio
 async def test_nvme_wear_sensor_exposes_value_and_health_attributes(coordinator) -> None:
     """The NVMe wear sensor reports percentage used with the health log as attributes (#54)."""
     sensor = OMVSensor(coordinator, DISK_WEAR_LEVEL_SENSOR, item_key="nvme0n1")
