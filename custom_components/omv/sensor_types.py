@@ -519,7 +519,10 @@ DISK_WEAR_LEVEL_SENSOR = OMVSensorDescription(
     collection_key="disk_key",
     name_key="devicename",
     value_fn=lambda data: data.get("wear_percent"),
-    extra_attrs_fn=lambda data: {"nvme_health": data.get("nvme_health")},
+    extra_attrs_fn=lambda data: {
+        "nvme_health": data.get("nvme_health"),
+        "smart_attributes": data.get("smart_attributes"),
+    },
 )
 
 DISK_DATA_WRITTEN_SENSOR = OMVSensorDescription(
