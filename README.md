@@ -109,6 +109,7 @@ After setup, the options flow lets you adjust:
 
 - Temperature
 - Used %, free %, used size, free size, total size
+- SATA SSD wear-level sensors expose the available ATA counters in `smart_attributes` even on drives without temperature reporting. `Host_Writes_32MiB` and `Host_Reads_32MiB` count 32 MiB units.
 - SMART status and SMART attributes (Raw Read Error Rate, Reallocated Sector Count, Pending Sector Count, Uncorrectable Sector Count, Power On Hours, Start Stop Count, Load Cycle Count)
 - SSD/NVMe endurance (when the drive reports it): wear level (%), total data written (TB), total data read (TB) — from the NVMe health log (`Percentage Used`, `Data Units Written/Read`) or the SATA SSD wear attributes (`Wear_Leveling_Count`, `SSD_Life_Left`, `Media_Wearout_Indicator`, `Percent_Lifetime_Remain`, `Total_LBAs_Written/Read`); NVMe sensors expose the full health log (available spare, unsafe shutdowns, media errors, …) as attributes
 
