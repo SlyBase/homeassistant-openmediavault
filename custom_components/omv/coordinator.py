@@ -81,6 +81,14 @@ _SMART_ATTRIBUTE_NAMES = (
     "Total_LBAs_Written",
     "Total_LBAs_Read",
 )
+# Standardized ATA SMART attribute IDs mapped to the canonical attribute
+# name used throughout this integration. Vendors name the same attribute
+# differently (Issue #167: SanDisk SSDs report ID 199 as "SATA_CRC_Error"
+# instead of "UDMA_CRC_Error_Count"); OMV exposes the numeric ID for every
+# attribute record, so the ID is used as a fallback when the name is unknown.
+_SMART_ATTRIBUTE_ID_ALIASES = {
+    199: "UDMA_CRC_Error_Count",
+}
 # Attributes whose normalized SMART "value" column is needed in addition to the
 # raw value (wear derivation, Issue #54); stored as "<attrname>__value".
 _SMART_VALUE_ATTRIBUTE_NAMES = (
@@ -1112,7 +1120,11 @@ class OMVDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             for attribute in self._records_from_response(attributes):
                 attrname = attribute.get("attrname")
                 if attrname not in _SMART_ATTRIBUTE_NAMES:
-                    continue
+                    # Unknown vendor-specific name: fall back to the
+                    # standardized numeric SMART ID (Issue #167).
+                    attrname = _SMART_ATTRIBUTE_ID_ALIASES.get(attribute.get("id"))
+                    if attrname is None:
+                        continue
                 raw_value = attribute.get("rawvalue", "unknown")
                 if isinstance(raw_value, str) and " " in raw_value:
                     raw_value = raw_value.split(" ", 1)[0]

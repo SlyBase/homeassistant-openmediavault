@@ -2905,6 +2905,82 @@ async def test_smart_fetch_keeps_value_column_for_wear_attributes(hass, config_e
 
 
 @pytest.mark.asyncio
+async def test_smart_fetch_normalizes_crc_attribute_by_numeric_id(hass, config_entry) -> None:
+    """Vendor-named CRC attribute 199 maps to UDMA_CRC_Error_Count (Issue #167).
+
+    SanDisk SSDs report SMART attribute 199 as ``SATA_CRC_Error`` instead of
+    ``UDMA_CRC_Error_Count``. OMV exposes the standardized numeric ID, so the
+    attribute must be normalized to the canonical key and the CRC binary sensor
+    must become available instead of unavailable.
+    """
+    config_entry.add_to_hass(hass)
+    coordinator = _make_smart_coordinator(hass, config_entry)
+
+    async def async_call(service, method, params=None, **kwargs):
+        if method == "getAttributes":
+            return {
+                "data": [
+                    {"id": 199, "attrname": "SATA_CRC_Error", "rawvalue": "0"},
+                ]
+            }
+        return {"data": []}
+
+    coordinator.api.async_call = AsyncMock(side_effect=async_call)
+    disks = [
+        {
+            "disk_key": "sda",
+            "devicename": "sda",
+            "canonicaldevicefile": "/dev/sda",
+            "hotpluggable": False,
+        }
+    ]
+
+    _, attributes_by_canonical, _ = await coordinator._async_fetch_smart(disks)
+
+    attributes = attributes_by_canonical["/dev/sda"]
+    assert attributes["UDMA_CRC_Error_Count"] == "0"
+    # The vendor-specific raw name is not kept as a separate key.
+    assert "SATA_CRC_Error" not in attributes
+
+
+@pytest.mark.asyncio
+async def test_smart_fetch_crc_attribute_absent_stays_missing(hass, config_entry) -> None:
+    """A drive without SMART attribute 199 keeps the CRC key absent (Issue #167).
+
+    The CRC binary sensor must remain unavailable rather than reporting a
+    false zero when the attribute is genuinely missing.
+    """
+    config_entry.add_to_hass(hass)
+    coordinator = _make_smart_coordinator(hass, config_entry)
+
+    async def async_call(service, method, params=None, **kwargs):
+        if method == "getAttributes":
+            return {
+                "data": [
+                    {"id": 5, "attrname": "Reallocated_Sector_Ct", "rawvalue": "0"},
+                    {"id": 190, "attrname": "Airflow_Temperature_Cel", "rawvalue": "32"},
+                ]
+            }
+        return {"data": []}
+
+    coordinator.api.async_call = AsyncMock(side_effect=async_call)
+    disks = [
+        {
+            "disk_key": "sda",
+            "devicename": "sda",
+            "canonicaldevicefile": "/dev/sda",
+            "hotpluggable": False,
+        }
+    ]
+
+    _, attributes_by_canonical, _ = await coordinator._async_fetch_smart(disks)
+
+    attributes = attributes_by_canonical["/dev/sda"]
+    assert "UDMA_CRC_Error_Count" not in attributes
+    assert attributes["Reallocated_Sector_Ct"] == "0"
+
+
+@pytest.mark.asyncio
 async def test_apply_smart_derives_nvme_wear_and_data_volumes(hass, config_entry) -> None:
     """NVMe health values map to wear_percent and data_written/read_tb (#54)."""
     config_entry.add_to_hass(hass)
