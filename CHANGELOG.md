@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.10.3] - 2026-11-29
+## [2.11.0] - 2026-12-15
 
 ### Added
 
@@ -9,15 +9,22 @@
 - A Recreate pods button on each workload device deletes the pods of that workload so that Kubernetes starts new ones, and it stops waiting after 10 seconds per pod while the delete keeps running on the NAS.
 - The options dialog has a new Selected Kubernetes workloads field, so you can choose which workloads show up in Home Assistant.
 - `OMVAPI.async_call` accepts an optional per-call read `timeout` and raises the new `OMVTimeoutError` when OMV received a request but did not answer in time.
+- Drives report more ATA SMART counters through the `smart_attributes` of their SMART-derived sensors: power-on hours, power cycles, pending and uncorrectable sectors, CRC errors, unsafe shutdowns and host reads/writes (in 32 MiB units). Pending sectors become visible on HDDs while the reallocated sector count is still zero, and drives without temperature reporting (e.g. Intel SSD 320) still expose their counters (PR #166).
+
+### Fixed
+
+- The CRC error binary sensor no longer stays `unavailable` on drives that report SMART attribute 199 under a vendor-specific name (e.g. SanDisk SSDs with `SATA_CRC_Error`): attribute records are matched by their standardized numeric ID when the name is unknown (Issue #167).
+
+### Documentation
+
+- The README describes the new Kubernetes workload devices, how the Recreate pods button behaves and how to pick the workloads you want to monitor.
+
+## [2.10.3] - 2026-11-29
 
 ### Fixed
 
 - Smoke-test CI gate sends the workflow token to the check-runs API and polls the PR head SHA instead of the merge commit, so it no longer fails with curl exit 22 (HTTP error) on PRs such as #159.
 - `DeviceInfo` is now read via a `device_info_fields()` helper (`as_dict()` when available, plain mapping otherwise) instead of dict-style `**` unpacking and `.get()`, which HA 2026.12 deprecates and HA 2027.12 would reject (Issue #163).
-
-### Documentation
-
-- The README describes the new Kubernetes workload devices, how the Recreate pods button behaves and how to pick the workloads you want to monitor.
 
 ## [2.10.2] - 2026-11-19
 
